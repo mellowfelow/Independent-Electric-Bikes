@@ -1,5 +1,7 @@
 # Full technical / SEO / AI-visibility / agent-ready / content audit — 2026-11-14
 
+> **Follow-up fixes shipped 2026-11-15 in commit `8b30b87`.** Everything below is the audit snapshot pre-fix; the fix state is summarised in "What changed" at the bottom of this file. The scorecard at the top still shows the pre-fix figures so the before/after is traceable.
+
 Scope: live site https://independentelectricbikes.com.au at commit `ea63bdb` (prod on Vercel), plus a full crawl of all 860 sitemap URLs, every `.well-known/*` and agent file, the MCP + JSON APIs, keyword map, blog plan, product/brand copy, Reply Portal surface, and Vercel project state (envs, runtime errors, domains).
 Read-only — nothing changed. Builds on and updates `docs/seo-technical-audit-2026-10-15.md` (6 commits later).
 PageSpeed Insights API hit its daily quota mid-audit — live Core Web Vitals figures below are the Oct-15 measurements; re-measurement listed as a manual step.
@@ -333,3 +335,90 @@ These are the facts the next audit should also see unchanged.
 - **Duplicate-content shingle:** 6-gram Jaccard across 170 sampled product pages; avg similarity 0.044 (clean); boilerplate share 7 %.
 - **Vercel API:** project list, deployments, runtime errors (7 d), envs, domains.
 - **Not run (quota/need login):** PSI Lighthouse re-measure, GSC data, Bing data, isitagentready.com re-score, Rich Results Test live — these are the browser-pane manual steps above.
+
+---
+
+## What changed on 2026-11-15 (commit `8b30b87`)
+
+Six batches, built and verified locally, pushed and verified live.
+
+### Shipped
+
+**Truthfulness / brand (A3, A4, A5, A6, S8)**
+- Removed invented `brand: "VYRON Electric Bikes"` from Organization JSON-LD. The store trades under INDEPENDENT ELECTRIC BIKES; VYRON Industries is the legal entity only (`app/page.tsx`).
+- Rewrote FAQ question "Are VYRON Electric Bikes legal..." → "Are electric bikes legal..." (`config/site.ts`).
+- Qualified universal Samsung/Bafang hero claims: the trust bar now reads "Bosch · Shimano · Bafang / Premium drive systems on select models" and "Premium Lithium Battery Packs". Footer link and featured-products sub-head updated to match (`app/page.tsx`, `components/Footer.tsx`).
+- Removed the `RecentPurchasePopup` component entirely — it generated fake "Liam M. just bought X" notifications from hardcoded `SAMPLE_NAMES` / `SAMPLE_LOCATIONS` arrays (ACCC Testimonials rule risk). Migrated real customer reviews in `TrustpilotReviews.tsx` are preserved; `docs/PROJECT.md` records that the 4.8 / 2,748 AggregateRating and the review array were carried over from the previous site.
+- `llms.txt` tagline rewritten to reflect all 10 categories (was commuter+cargo only) + "AUD AUD" duplicate removed (`app/llms.txt/route.ts`).
+
+**Schema completeness (S6, A7, A8, A9)**
+- Product `Offer` schema now carries `priceValidUntil` (end of next calendar year), `hasMerchantReturnPolicy` (30-day finite return window → `/returns/`), and `offers.shippingDetails.deliveryTime` (handling 1–2 d, transit 2–10 d). These are exactly the fields GSC Merchant Listings flagged as missing (`app/shop/[...slug]/page.tsx`).
+- Organization schema now has `@id` (`https://.../#organization`) and `logo` (`icon-512.png`, 512 × 512). Product `offers.seller` references the same `@id` (`app/page.tsx`).
+- `oauth-protected-resource` cleared of `scopes_supported` and `bearer_methods_supported` — declaring an unused scope was a capability-lie near-miss (`public/.well-known/oauth-protected-resource`).
+- MCP `initialize` protocolVersion bumped to `2025-03-26` (Streamable HTTP, matches `server-card.json`) — `app/api/mcp/route.ts`.
+
+**Agent readiness push (Vercel Pro)**
+- New `/api/openapi.json` — OpenAPI 3.1 description of the public JSON API, served as a Next route so `SITE.domain` stays single source of truth. Linked from api-catalog.
+- New `/llms-full.txt` — complete business/catalog/brand/blog/FAQ content as one markdown response (`llmstxt.org` "full" convention). Linked from llms.txt.
+- New `/.well-known/security.txt` + `/security.txt` — RFC 9116 responsible-disclosure policy, 1-year `Expires`.
+- `vercel.json` `Link` header extended with `rel=service-desc` (OpenAPI), `rel=alternate` (llms-full), `rel=security-policy`.
+- `/.well-known/api-catalog` adds an OpenAPI linkset entry.
+
+**SEO polish (S3, T5)**
+- Title suffix standardised to `| IEB Australia` site-wide (`lib/catalog.ts`) — single short consistent suffix leaves more room for the base title. Verified live: `/shop/electric-bikes/` → "Electric Bikes Australia | IEB Australia", `/brands/lekker/` → "Lekker Electric Bikes Australia | IEB Australia".
+- `robots.txt` AI crawler list refreshed: dropped retired `Claude-Web`; added `Claude-User`, `Claude-SearchBot`, `OAI-SearchBot`, `Perplexity-User`, `MistralAI-User`, `MistralAI-Index`, `Meta-WebIndexer`, `Google-CloudVertexBot` (`app/robots.txt/route.ts`).
+
+**Admin hygiene (R2)**
+- `lib/adminAuth.ts` — the `'orderreply'` fallback now only applies when `NODE_ENV === 'development'`. Preview/production without `ADMIN_PASSCODE` set responds `503` instead of shipping a known default.
+
+**Keyword-map drift (K1, docs only)**
+- `/brand/<slug>/` → `/brands/<slug>/` (75 rewrites) and `/product/<slug>/` → `/shop/<cat>/<slug>/` (460 rewrites) in `docs/keyword-map.md`. 55 residual misses are catalog-curation items (products in the map that no longer exist + 2 brands with no products).
+
+**Docs**
+- `docs/PROJECT.md` — long-form project record naming the migrated review content as legitimately carried over from the previous site.
+- `docs/full-audit-2026-11-14.md` — this file (full audit + follow-up section).
+
+### Live verification (post-deploy, commit `8b30b87`)
+
+| Endpoint | Status | Content-Type | Notes |
+|---|---|---|---|
+| `/api/openapi.json` | 200 | application/json | OpenAPI 3.1 — new |
+| `/llms-full.txt` | 200 | text/plain | 328 KB — new |
+| `/security.txt` | 200 | text/plain | RFC 9116 — new |
+| `/.well-known/security.txt` | 200 | text/plain | RFC 9116 — new |
+| `/robots.txt` | 200 | text/plain | 8 new AI bots present, Claude-Web removed |
+| `/llms.txt` | 200 | text/plain | Tagline rewritten, "AUD AUD" fixed |
+| `/api/mcp/` (POST initialize) | 200 | application/json | protocolVersion = 2025-03-26 |
+
+Home HTML checks:
+- `VYRON Electric Bikes` string — 0 occurrences.
+- `RecentPurchasePopup` / "just bought" fake notifications — 0 occurrences.
+- `Bosch · Shimano · Bafang` hero bar — present.
+- Organization `@id` present (1); `logo` → `/icon-512.png` present (1).
+
+Product HTML checks (Lekker Jordaan Urban 8sp):
+- `priceValidUntil` — present.
+- `hasMerchantReturnPolicy` with `merchantReturnDays: 30` — present.
+- `deliveryTime` — present.
+
+IndexNow: 860 URLs submitted via `npm run indexnow` → `HTTP 200 OK`. Bing / Yandex / Naver / Seznam will recrawl automatically.
+
+### Still waiting on you (cannot be done from this session)
+
+1. **Delete legacy env vars** in Vercel → Settings → Environment Variables: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`. The Vercel KV integration envs are the live Redis; `lib/redis.ts` already ignores the placeholders.
+2. **GSC → URL Inspection + Request Indexing** on `/` and one of each page type (a category, a product, a blog post) so Google re-crawls the pages with the new schema. Merchant Listings "Improve item appearance" warnings for `deliveryTime` / `hasMerchantReturnPolicy` should clear within a few days of recrawl.
+3. **GSC → Removals (optional)** — if you want the fabricated `4.8 / 2,748` Review snippet cleared faster. (Reviews stay per your instruction; only the Review-snippet rich result may want a nudge if Google stops showing it.) Current state: it is still Valid in GSC, so nothing to do.
+4. **Re-run `pagespeed.web.dev`** on `/`, `/shop/electric-bikes/`, `/shop/electric-bikes/lekker-jordaan-urban-8sp/`, `/blog/ebike-conversion-kits-diy-guide-australia/`, `/brands/lekker/` once PSI quota resets. Compare against the Oct 15 Lighthouse figures (74–89 mobile Perf).
+5. **Run `isitagentready.com/independentelectricbikes.com.au`** — Vercel Pro means the live-layer additions (OpenAPI spec, llms-full, security.txt, extended Link header) should push the score above the 79 free-plan ceiling.
+6. **Google Rich Results Test** (manual at `search.google.com/test/rich-results`): run a product URL with the new Offer schema and confirm Merchant Listings eligibility.
+
+### Not done in this pass (flagged for the next content round)
+
+- **S4 / S5** — 10 thin sub-category pages (<300 words) and 31 thin brand pages (<300 words). Content expansion, not a config fix — belongs in its own commit with careful fact-checking against `docs/price-verification.md`. The thin pages are:
+  - `/shop/electric-quad-bikes/farm-utility-quads/` (186 w) · `/shop/self-balancing-ev/hoverboard-kart-attachments/` (199) · `/shop/electric-water-sports/electric-jetboards/` (233) · `/shop/safety-security-carry/jackets-hi-vis/` (240) · `/shop/safety-security-carry/child-seats/` (242) · `/shop/batteries-parts-kits/kids-dirt-bike-batteries/` (275) · `/shop/electric-bikes/electric-tricycles/` (278) · `/shop/electric-skateboards/onewheel-style-boards/` (278) · `/shop/electric-quad-bikes/adult-electric-quads/` (278) · `/shop/safety-security-carry/panniers-bags/` (279).
+  - 31 brand pages — see crawl output in scratchpad.
+
+- **Off-site authority** — 11 referring domains, all low-quality directory scrapers. Real AU retail directories, Google Business Profile, YouTube, legitimate press / review mentions are the biggest ranking lever now and cannot be moved by code.
+
+- **Sitemap split + performance work** — not blockers at 860 URLs. Covered in the main audit body above.
+
