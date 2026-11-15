@@ -127,7 +127,7 @@ export function Footer() {
             </li>
             <li>
               <Link prefetch={false} href="/brands/" className="hover:text-emerald-400 transition-colors">
-                Bafang & Samsung Tech
+                Brands We Stock
               </Link>
             </li>
             <li>

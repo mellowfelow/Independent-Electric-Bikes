@@ -85,6 +85,9 @@ export default async function ShopCatchAllPage(props: { params: Promise<{ slug: 
     // One URL per product: /shop/<category>/<slug>/. Deeper paths redirect to it instead of serving a duplicate page.
     if (slugSegments.length !== 2 || slugSegments[0] !== product.category) permanentRedirect(`/shop/${product.category}/${product.slug}/`);
     const copy = productCopy(product);
+    // priceValidUntil: Google wants a date in the future - set to the end of next calendar year so the schema
+    // stays valid for ~12-24 months without a redeploy. (Google needs it; Product rich results otherwise.)
+    const priceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
     const productSchema = {
       '@context': 'https://schema.org',
       '@type': 'Product',
@@ -97,16 +100,35 @@ export default async function ShopCatchAllPage(props: { params: Promise<{ slug: 
       offers: {
         '@type': 'Offer',
         url: `https://${SITE.domain}/shop/${product.category}/${product.slug}/`,
+        // Shipping: free if the order qualifies for free express freight; otherwise the flat fee.
+        // deliveryTime matches the shipping page - handling 1-2 business days from Brunswick, transit 2-10 days nationwide.
         shippingDetails: {
           '@type': 'OfferShippingDetails',
           shippingRate: { '@type': 'MonetaryAmount', value: product.price >= SHOP.freeShippingThreshold ? 0 : SHOP.shippingFee, currency: 'AUD' },
           shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'AU' },
+          deliveryTime: {
+            '@type': 'ShippingDeliveryTime',
+            handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+            transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 10, unitCode: 'DAY' },
+          },
+        },
+        // Returns: 30-day consumer-change-of-mind window at merchant discretion, on top of Australian Consumer Law statutory rights.
+        // The 12-month electrical warranty and 2-year frame warranty for defects are documented at /returns/.
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'AU',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: 30,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+          merchantReturnLink: `https://${SITE.domain}/returns/`,
         },
         priceCurrency: 'AUD',
         price: product.price,
+        priceValidUntil,
         itemCondition: 'https://schema.org/NewCondition',
         availability: 'https://schema.org/InStock',
-        seller: { '@type': 'Organization', name: SITE.name },
+        seller: { '@type': 'Organization', '@id': `https://${SITE.domain}/#organization`, name: SITE.name },
       },
     };
 

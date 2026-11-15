@@ -28,7 +28,11 @@ export default function HomePage() {
   const storeSchema = {
     '@context': 'https://schema.org',
     '@type': ['Store', 'Organization'],
+    // Stable @id so other schemas on the site (Article publisher, Product seller) can reference this single node.
+    '@id': `https://${SITE.domain}/#organization`,
     name: SITE.name,
+    // 112x112+ raster logo for Google Business Profile / Knowledge Graph eligibility.
+    logo: { '@type': 'ImageObject', url: `https://${SITE.domain}/icon-512.png`, width: 512, height: 512 },
     description: BRAND.description,
     foundingDate: BRAND.foundingYear,
     foundingLocation: {
@@ -64,10 +68,6 @@ export default function HomePage() {
       availableLanguage: 'English',
     },
     priceRange: '$$',
-    brand: {
-      '@type': 'Brand',
-      name: 'VYRON Electric Bikes',
-    },
     makesOffer: {
       '@type': 'AggregateOffer',
       priceCurrency: 'AUD',
@@ -162,7 +162,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <div className="text-emerald-400 font-black text-lg sm:text-xl">80km Range</div>
-                  <div className="text-[11px] text-slate-400 font-medium">Samsung Lithium Battery</div>
+                  <div className="text-[11px] text-slate-400 font-medium">Premium Lithium Battery Packs</div>
                 </div>
                 <div>
                   <div className="text-emerald-400 font-black text-lg sm:text-xl">10% Off</div>
@@ -204,8 +204,8 @@ export default function HomePage() {
                 <Zap className="w-6 h-6" />
               </div>
               <div>
-                <p className="font-bold text-white text-xs">Samsung & Bafang Drive</p>
-                <p className="text-[11px] text-slate-400">80Nm hill climbing torque tech</p>
+                <p className="font-bold text-white text-xs">Bosch · Shimano · Bafang</p>
+                <p className="text-[11px] text-slate-400">Premium drive systems on select models</p>
               </div>
             </div>
 
@@ -276,7 +276,7 @@ export default function HomePage() {
             <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">Flagship Models</span>
             <h2 className="text-3xl sm:text-4xl font-black text-white mt-1">Featured Electric Bikes</h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-2">
-              High performance motors, Samsung battery cells, and hydraulic braking engineered for Australian roads.
+              Bosch, Shimano, Yamaha, Bafang and premium lithium cells across our range — engineered for Australian roads.
             </p>
           </div>
 

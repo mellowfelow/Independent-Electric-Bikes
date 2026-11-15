@@ -39,6 +39,14 @@
         { "href": "https://independentelectricbikes.com.au/.well-known/mcp/server-card.json" }
       ],
       "title": "INDEPENDENT ELECTRIC BIKES MCP Server"
+    },
+    {
+      "anchor": "https://independentelectricbikes.com.au/api/",
+      "type": "application/vnd.oai.openapi+json;version=3.1",
+      "https://www.iana.org/assignments/link-relations/service-desc": [
+        { "href": "https://independentelectricbikes.com.au/api/openapi.json" }
+      ],
+      "title": "INDEPENDENT ELECTRIC BIKES OpenAPI Specification"
     }
   ]
 }

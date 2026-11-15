@@ -44,7 +44,8 @@ export async function POST(req: NextRequest) {
       {
         jsonrpc: '2.0',
         result: {
-          protocolVersion: '2024-11-05',
+          // Streamable HTTP transport - matches what server-card.json advertises.
+          protocolVersion: '2025-03-26',
           capabilities: {
             tools: {},
             resources: {},

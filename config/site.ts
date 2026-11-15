@@ -1006,7 +1006,7 @@ export const POSTS = [
 
 export const FAQ = [
   {
-    question: 'Are VYRON Electric Bikes legal to ride on public roads and bike paths in Australia?',
+    question: 'Are electric bikes legal to ride on public roads and bike paths in Australia?',
     answer: 'In Australia an electric bike is treated as a bicycle on public roads and paths only when its motor is limited to 250W continuous rated power and assistance cuts out at 25 km/h (the EN 15194 pedal-assist standard). More powerful, throttle-only or faster models may be restricted to private land, and rules differ slightly between states and territories, so check with your state road authority. Each product page states what the manufacturer publishes for that model, and we confirm the road-legal status of a bike with you before you order.',
   },
   {

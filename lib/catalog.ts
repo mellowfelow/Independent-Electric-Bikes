@@ -91,8 +91,8 @@ function trim(text: string, max: number): string {
 }
 
 export function productTitle(p: Product): string {
-  const full = `${p.name} | ${SITE.name}`;
-  if (full.length <= 60) return full;
+  // Single consistent suffix across the whole site - matches fitTitle() / categoryTitle(). The short "IEB Australia"
+  // leaves more room for the product name, which is what actually ranks.
   const short = `${p.name} | ${SITE_SHORT}`;
   if (short.length <= 60) return short;
   // Keep a trailing variant marker ("Type 2") so near-identical long names stay distinct after truncation.
@@ -141,20 +141,16 @@ export function categoryTitle(node: CategoryNode): string {
   if (!node.sub && !node.leaf && node.main.seoTitle) return fitTitle(node.main.seoTitle);
   // A bare "<name> Australia" can repeat across levels (e.g. "Electric Bikes"), so only leaf/sub names get the market suffix.
   const base = `${node.name} Australia`;
-  for (const suffix of [SITE.name, SITE_SHORT]) {
-    const t = `${base} | ${suffix}`;
-    if (t.length <= 60) return t;
-  }
-  const t = `${node.name} | ${SITE_SHORT}`;
-  return t.length <= 60 ? t : trim(node.name, 60 - 3 - SITE_SHORT.length) + ` | ${SITE_SHORT}`;
+  const t = `${base} | ${SITE_SHORT}`;
+  if (t.length <= 60) return t;
+  const b = `${node.name} | ${SITE_SHORT}`;
+  return b.length <= 60 ? b : trim(node.name, 60 - 3 - SITE_SHORT.length) + ` | ${SITE_SHORT}`;
 }
 
-/** Fits `<base> | <site>` inside a ~60 character title, falling back to the short site name, then truncating. */
+/** Fits `<base> | IEB Australia` inside a ~60 character title, truncating the base if needed. One suffix site-wide. */
 export function fitTitle(base: string, max = 60): string {
-  for (const suffix of [SITE.name, SITE_SHORT]) {
-    const t = `${base} | ${suffix}`;
-    if (t.length <= max) return t;
-  }
+  const t = `${base} | ${SITE_SHORT}`;
+  if (t.length <= max) return t;
   return trim(base, max - 3 - SITE_SHORT.length) + ` | ${SITE_SHORT}`;
 }
 

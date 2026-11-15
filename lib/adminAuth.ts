@@ -17,7 +17,15 @@ export async function checkAdminPasscode(request: NextRequest): Promise<NextResp
     return NextResponse.json({ error: 'Too many wrong passcodes. Try again in 10 minutes.' }, { status: 429 });
   }
 
-  const expectedPasscode = (process.env.ADMIN_PASSCODE || 'orderreply').trim();
+  // The dev fallback `orderreply` only applies when ADMIN_PASSCODE is unset AND we are explicitly in Next's dev
+  // environment. Preview and production builds without the env fail closed with 503 rather than shipping a known
+  // default - defence in depth against a preview deploy being guessed.
+  const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
+  const isDev = process.env.NODE_ENV === 'development';
+  if (!envPasscode && !isDev) {
+    return NextResponse.json({ error: 'Admin portal disabled: ADMIN_PASSCODE env var not set' }, { status: 503 });
+  }
+  const expectedPasscode = envPasscode || 'orderreply';
   const providedPasscode = (request.headers.get('X-Admin-Passcode') || '').trim();
 
   if (!providedPasscode) {

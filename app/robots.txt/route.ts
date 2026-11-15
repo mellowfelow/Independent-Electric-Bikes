@@ -1,8 +1,16 @@
 import { SITE } from '@/config/site';
 
+// AI crawler list is kept current: retired user-agents are removed and newer ones (Claude-User, Claude-SearchBot,
+// OAI-SearchBot, Perplexity-User, MistralAI-*, Meta-WebIndexer, Google-CloudVertexBot) are added. Order mirrors
+// webforge SKILL.md so an audit comparison is one-line.
 const AI_BOTS = [
-  'GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Web', 'PerplexityBot', 'Applebot',
-  'Amazonbot', 'Bytespider', 'CCBot', 'Google-Extended', 'Meta-ExternalAgent', 'cohere-ai',
+  'GPTBot', 'ChatGPT-User', 'OAI-SearchBot',
+  'ClaudeBot', 'Claude-User', 'Claude-SearchBot',
+  'PerplexityBot', 'Perplexity-User',
+  'MistralAI-User', 'MistralAI-Index',
+  'Applebot', 'Amazonbot', 'Bytespider', 'CCBot',
+  'Google-Extended', 'Google-CloudVertexBot',
+  'Meta-ExternalAgent', 'Meta-WebIndexer', 'cohere-ai',
 ];
 const DISALLOW = ['/thank-you-contact/', '/thank-you-order/', '/thank-you-wholesale/', '/admin/', '/checkout/', '/order/payment-details/', '/order/confirm-payment/', '/api/admin/'];
 
