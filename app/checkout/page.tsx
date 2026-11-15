@@ -2,6 +2,7 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ShoppingBag,
   ShieldCheck,
@@ -22,7 +23,7 @@ import {
 } from 'lucide-react';
 import { SITE, SHOP, CONTACT, REPLY } from '@/config/core';
 import { money } from '@/lib/order';
-import { waOrderLink } from '@/lib/whatsapp';
+import { waOrderLinkDetailed } from '@/lib/whatsapp';
 import { randomRef } from '@/lib/orderRef';
 import { accessoryDiscount } from '@/lib/cartDiscount';
 import { AccessoryOfferBanner } from '@/components/AccessoryOfferBanner';
@@ -37,6 +38,7 @@ export interface CartItem {
 }
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [email, setEmail] = useState('');
@@ -141,8 +143,28 @@ export default function CheckoutPage() {
 
     try {
       const orderRefGuess = randomRef(REPLY.orderPrefix);
-      const itemsFormattedText = items.map((i) => `${i.name} x ${i.quantity} (${money(i.price * i.quantity)})`).join('\n');
-      const waUrl = waOrderLink(orderRefGuess, customerName, itemsFormattedText, money(finalTotal));
+      // The payment-method options are value+label pairs; pick the label the user actually saw
+      // so the WhatsApp message reads "Bank transfer" (not "bank-transfer").
+      const paymentLabel = ({
+        'bank-transfer': 'Direct Bank Transfer (EFT)',
+        payid: 'PayID / Osko',
+        crypto: 'Cryptocurrency (BTC / USDT, 10% discount)',
+      } as Record<string, string>)[paymentMethod] || paymentMethod;
+      const waUrl = waOrderLinkDetailed({
+        orderRef: orderRefGuess,
+        customerName,
+        customerEmail: email,
+        customerPhone: phone,
+        deliveryAddress: computedAddress,
+        paymentMethodLabel: paymentLabel,
+        items: items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalFormatted: money(i.price * i.quantity) })),
+        subtotalFormatted: money(subtotal),
+        shippingFormatted: isFreeShipping ? 'Free express freight' : money(shippingCost),
+        accessoryDiscountFormatted: discount.amount > 0 ? money(discount.amount) : undefined,
+        cryptoDiscountFormatted: cryptoDiscount > 0 ? money(cryptoDiscount) : undefined,
+        totalFormatted: money(finalTotal),
+        notes: deliveryNotes.trim() || undefined,
+      });
 
       if (channel === 'whatsapp') {
         window.open(waUrl, '_blank');
@@ -172,7 +194,7 @@ export default function CheckoutPage() {
         localStorage.removeItem(SITE.cartKey);
         setItems([]);
         window.dispatchEvent(new Event('ieb-cart-update'));
-        window.location.href = `/thank-you-order/?ref=${encodeURIComponent(confirmedRef)}`;
+        router.push(`/thank-you-order/?ref=${encodeURIComponent(confirmedRef)}`);
       } else {
         setErrorMsg(data.message || 'There was an error processing your order.');
       }

@@ -9,6 +9,8 @@ export interface PricedOrder {
   subtotal: number;
   /** Dollars off parts and accessories because the order includes an e-vehicle. */
   accessoryDiscount: number;
+  /** Dollars off because the customer chose to pay in crypto. 0 for every other method. */
+  cryptoDiscount: number;
   shipping: number;
   total: number;
 }
@@ -37,5 +39,5 @@ export function priceOrder(rawItems: unknown, paymentMethod: string): { order?: 
   const discount = paymentMethod === 'crypto' ? (subtotal - accessory) * (SHOP.cryptoDiscount / 100) : 0;
   const shipping = subtotal >= SHOP.freeShippingThreshold ? 0 : SHOP.shippingFee;
   const total = Math.round((subtotal - accessory - discount + shipping) * 100) / 100;
-  return { order: { items, subtotal, accessoryDiscount: accessory, shipping, total } };
+  return { order: { items, subtotal, accessoryDiscount: accessory, cryptoDiscount: discount, shipping, total } };
 }
