@@ -3,7 +3,31 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAdminPasscode } from '@/components/admin/AdminPasscodeContext';
-import { Send, CheckCircle2 } from 'lucide-react';
+import { Send, CheckCircle2, Sparkles } from 'lucide-react';
+import { CONTACT } from '@/config/core';
+
+const firstName = (full?: string) => (full || 'there').trim().split(/\s+/)[0] || 'there';
+
+const greetingFor = (name?: string) => `Hi ${firstName(name)},\n\nThanks for getting in touch with Independent Electric Bikes. `;
+
+const TEMPLATES = (name?: string) => [
+  {
+    label: 'Showroom visit',
+    body: `${greetingFor(name)}You're welcome to come in for a test ride at our Brunswick showroom, 380 Sydney Road, open Mon–Sat 10am–5pm. Just reply with a day that works and I'll have the bike you're interested in set up and ready.\n\nAny questions before then, call or WhatsApp me on ${CONTACT.phoneDisplay}.\n\nCheers`,
+  },
+  {
+    label: 'In stock',
+    body: `${greetingFor(name)}Yes, the model you asked about is in stock and ready to dispatch from our Brunswick warehouse. Tracked express freight is calculated at checkout from your postcode — free in metro VIC/NSW/ACT/QLD/SA on orders over $1,500.\n\nLet me know if you'd like me to send a direct order link or answer anything else.\n\nCheers`,
+  },
+  {
+    label: 'Compliance',
+    body: `${greetingFor(name)}Great question on compliance. Every e-bike we sell is tuned to the Australian 250W / 25 km/h pedelec standard (EN15194), so it's road-legal without a licence or rego. Happy to walk through what applies to your state if that helps.\n\nCheers`,
+  },
+  {
+    label: 'Follow-up',
+    body: `${greetingFor(name)}Just following up on your enquiry — happy to answer anything you were weighing up, help you compare two models, or set up a time for a test ride at our Brunswick showroom.\n\nCheers`,
+  },
+];
 
 function ReplyEnquiryContent() {
   const searchParams = useSearchParams();
@@ -13,6 +37,7 @@ function ReplyEnquiryContent() {
   const [enquiryId, setEnquiryId] = useState(initialEnquiryId);
   const [enquiry, setEnquiry] = useState<any>(null);
   const [replyText, setReplyText] = useState('');
+  const [prefilled, setPrefilled] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -40,6 +65,17 @@ function ReplyEnquiryContent() {
       return () => clearTimeout(timer);
     }
   }, [enquiryId, passcode, fetchEnquiry]);
+
+  // Seed the reply with a greeting once the enquiry loads, unless the user has already typed.
+  useEffect(() => {
+    if (enquiry && !prefilled && !replyText) {
+      const t = setTimeout(() => {
+        setReplyText(greetingFor(enquiry.name));
+        setPrefilled(true);
+      }, 0);
+      return () => clearTimeout(t);
+    }
+  }, [enquiry, prefilled, replyText]);
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,15 +152,32 @@ function ReplyEnquiryContent() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-              Response Message
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                Reply
+              </label>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase text-slate-400">
+                  <Sparkles className="h-3 w-3 text-emerald-400" aria-hidden="true" /> Templates
+                </span>
+                {TEMPLATES(enquiry?.name).map((t) => (
+                  <button
+                    key={t.label}
+                    type="button"
+                    onClick={() => setReplyText(t.body)}
+                    className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-emerald-500 hover:text-white"
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <textarea
-              rows={6}
+              rows={10}
               required
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
-              placeholder="Hi Sarah, thank you for reaching out! Yes, test rides for the Vyron Hazmats are available at our Brunswick showroom..."
+              placeholder={`Hi ${firstName(enquiry?.name)}, thanks for reaching out…`}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
             />
           </div>
@@ -162,8 +215,8 @@ export default function ReplyEnquiryPage() {
   return (
     <div className="space-y-8">
       <div className="border-b border-slate-800 pb-4">
-        <h1 className="text-2xl font-black text-white">Compose Enquiry Response</h1>
-        <p className="text-xs text-slate-400 mt-1">Send a branded response email directly to customer inquiries.</p>
+        <h1 className="text-2xl font-black text-white">Reply to enquiry</h1>
+        <p className="text-xs text-slate-400 mt-1">Writes a branded reply from your sales inbox back to the customer.</p>
       </div>
 
       <Suspense fallback={<div className="text-center text-slate-400 py-12 text-xs">Loading composer...</div>}>

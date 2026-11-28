@@ -31,8 +31,8 @@ export default function AdminHubPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-white sm:text-3xl">Reply Portal Dashboard</h1>
-          <p className="mt-1 text-xs text-slate-400">All orders and enquiries in one place. Reply by branded email or WhatsApp.</p>
+          <h1 className="text-2xl font-black text-white sm:text-3xl">Dashboard</h1>
+          <p className="mt-1 text-xs text-slate-400">Orders and enquiries in one place. Reply by email or WhatsApp.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={refresh} className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800">

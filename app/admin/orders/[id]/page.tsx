@@ -6,7 +6,19 @@ import { useAdminPasscode } from '@/components/admin/AdminPasscodeContext';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { money } from '@/lib/order';
 import { OrderRecord } from '@/lib/orderStore';
-import { ArrowLeft, Mail, CheckCircle2, Trash2, ExternalLink, Calendar, User, MapPin, Phone, CreditCard, ShoppingBag } from 'lucide-react';
+import { quoteFreight } from '@/lib/shipping';
+
+// Pull the Australian 4-digit postcode out of a free-form address string.
+const extractPostcode = (addr: string) => addr.match(/\b(\d{4})\b/)?.[1] || '';
+const extractState = (addr: string) => addr.match(/\b(VIC|NSW|QLD|SA|WA|TAS|ACT|NT)\b/i)?.[1]?.toUpperCase() || '';
+import { ArrowLeft, Mail, CheckCircle2, Trash2, Calendar, User, MapPin, Phone, CreditCard, ShoppingBag, Truck } from 'lucide-react';
+
+const STATUS_FLOW: { id: OrderRecord['status']; label: string }[] = [
+  { id: 'new', label: 'New' },
+  { id: 'payment_details_sent', label: 'Invoice sent' },
+  { id: 'payment_confirmed', label: 'Paid' },
+  { id: 'dispatched', label: 'Dispatched' },
+];
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
@@ -115,17 +127,20 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center gap-2 transition-all shadow"
           >
             <Mail className="w-4 h-4" />
-            <span>Send Payment Email / WA</span>
+            <span>Send payment details</span>
           </Link>
-          {order.status !== 'payment_confirmed' && (
-            <button
-              onClick={() => handleUpdateStatus('payment_confirmed')}
-              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Mark Paid</span>
-            </button>
-          )}
+          <select
+            value={order.status}
+            onChange={(e) => handleUpdateStatus(e.target.value as OrderRecord['status'])}
+            className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 focus:outline-none focus:border-emerald-500"
+            aria-label="Change order status"
+          >
+            <option value="new">New</option>
+            <option value="payment_details_sent">Invoice sent</option>
+            <option value="payment_confirmed">Paid</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
           <button
             onClick={handleDelete}
             className="px-3 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all border border-red-800/40"
@@ -143,13 +158,45 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
+      {/* Status stepper */}
+      {order.status !== 'cancelled' && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {STATUS_FLOW.map((step, idx) => {
+              const currentIdx = STATUS_FLOW.findIndex((s) => s.id === order.status);
+              const reached = idx <= currentIdx;
+              const current = idx === currentIdx;
+              return (
+                <div key={step.id} className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateStatus(step.id)}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors ${
+                      current ? 'bg-emerald-600 text-white' :
+                      reached ? 'bg-emerald-900/50 text-emerald-300 hover:bg-emerald-800' :
+                      'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                    }`}
+                  >
+                    <span className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${reached ? 'bg-emerald-500 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                      {reached ? '✓' : idx + 1}
+                    </span>
+                    {step.label}
+                  </button>
+                  {idx < STATUS_FLOW.length - 1 && <span className={`h-px w-4 ${reached && idx < STATUS_FLOW.findIndex((s) => s.id === order.status) ? 'bg-emerald-500' : 'bg-slate-700'}`} />}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
           {/* Order Items */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-emerald-400" />
-              Ordered E-Bike & EV Items
+              Items
             </h2>
 
             <div className="divide-y divide-slate-800">
@@ -170,11 +217,49 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
 
+          {/* Freight breakdown — recomputed from the saved address + items. */}
+          {(() => {
+            const pc = extractPostcode(order.address);
+            const st = extractState(order.address);
+            const itemsSubtotal = order.items.reduce((a, i) => a + i.price * i.quantity, 0);
+            const q = quoteFreight(order.items.map((i) => ({ slug: i.slug, quantity: i.quantity })), itemsSubtotal, pc, st);
+            return (
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-emerald-400" />
+                  Freight
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">Zone</div>
+                    <div className="text-white font-bold">{q.zoneLabel}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">Postcode</div>
+                    <div className="text-white font-mono">{pc || '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">Billable weight</div>
+                    <div className="text-white">{q.billableWeightKg} kg</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400">ETA</div>
+                    <div className="text-white">{q.etaBusinessDays[0]}–{q.etaBusinessDays[1]} business days</div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-4 flex items-center justify-between pt-2 border-t border-slate-800">
+                    <span className="text-slate-400">Freight charged</span>
+                    <span className="text-emerald-400 font-bold">{q.freeShippingApplied ? 'FREE' : money(q.shipping)}{q.reducedRemoteSurcharge && ' (remote surcharge)'}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Parsed Payment Details */}
           {order.parsedPaymentDetails && order.parsedPaymentDetails.length > 0 && (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-                Dispatched Payment Detail Fields (`parsePaymentDetail`)
+                Payment details sent
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {order.parsedPaymentDetails.map((f, i) => (
@@ -193,7 +278,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
               <User className="w-4 h-4 text-emerald-400" />
-              Customer Profile
+              Customer
             </h2>
 
             <div className="space-y-3 text-slate-300">
@@ -232,8 +317,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               <div className="flex items-start gap-2.5">
                 <CreditCard className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <div className="text-[10px] uppercase font-bold text-slate-400">Method Rail</div>
-                  <div className="text-white font-bold">{order.paymentMethod} ({order.channel})</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-400">Payment · channel</div>
+                  <div className="text-white font-bold">{order.paymentMethod} · {order.channel}</div>
                 </div>
               </div>
 

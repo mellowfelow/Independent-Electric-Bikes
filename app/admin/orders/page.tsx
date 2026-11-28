@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Plus, Search, RefreshCw } from 'lucide-react';
 import { useAdminFetch } from '@/components/admin/useAdminFetch';
@@ -21,6 +21,18 @@ export default function AdminOrdersListPage() {
   const { data, loading, reload, passcode } = useAdminFetch<{ orders: OrderRecord[] }>('/api/admin/orders/');
   const [filter, setFilter] = useState<'all' | OrderRecord['status']>('all');
   const [q, setQ] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (e.key === '/' && target?.tagName !== 'INPUT' && target?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const orders = useMemo(() => data?.orders ?? [], [data]);
 
   const counts = useMemo(() => {
@@ -77,7 +89,7 @@ export default function AdminOrdersListPage() {
         <label className="relative block sm:w-72">
           <span className="sr-only">Search orders</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or order #" className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+          <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or order #  ·  press /" className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
         </label>
       </div>
 

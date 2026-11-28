@@ -15,8 +15,28 @@ function SendPaymentEmailContent() {
   const [orderId, setOrderId] = useState(initialOrderId);
   const [order, setOrder] = useState<any>(null);
   const [methodId, setMethodId] = useState('bank-transfer');
-  // Deliberately empty: payment details are always pasted by hand from the real account, never pre-filled.
+  // Last-used account details for each method are remembered per browser so the operator doesn't repaste
+  // them for every order. They never touch the server; the key is per-method.
+  const storeKey = (m: string) => `ieb-admin-pay-${m}`;
   const [pastedDetails, setPastedDetails] = useState('');
+
+  // Load the remembered blob when the method changes (and on mount).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try { setPastedDetails(localStorage.getItem(storeKey(methodId)) || ''); } catch { /* storage unavailable */ }
+    }, 0);
+    return () => clearTimeout(t);
+  }, [methodId]);
+
+  // Persist edits so the next order starts with the same account details.
+  useEffect(() => {
+    try { if (pastedDetails) localStorage.setItem(storeKey(methodId), pastedDetails); } catch { /* ignore */ }
+  }, [pastedDetails, methodId]);
+
+  const clearRemembered = () => {
+    try { localStorage.removeItem(storeKey(methodId)); } catch { /* ignore */ }
+    setPastedDetails('');
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -118,7 +138,7 @@ function SendPaymentEmailContent() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-              Payment Method Rail
+              Payment method
             </label>
             <select
               value={methodId}
@@ -132,14 +152,24 @@ function SendPaymentEmailContent() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-              Paste Real Payment Account Info (Raw Text Blob)
-            </label>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                Paste account details
+              </label>
+              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <span>Remembered in this browser for next time</span>
+                {pastedDetails && (
+                  <button type="button" onClick={clearRemembered} className="font-bold text-slate-400 underline hover:text-red-400">
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
             <textarea
               rows={5}
               value={pastedDetails}
               onChange={(e) => setPastedDetails(e.target.value)}
-              placeholder="Paste your real bank, PayID or wallet details here, one per line (Label: value)"
+              placeholder="One per line, e.g. &#10;BSB: 063-000&#10;Account: 1234 5678&#10;Name: VYRON Industries Pty Ltd"
               className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"
             />
           </div>
@@ -158,7 +188,7 @@ function SendPaymentEmailContent() {
       <div className="lg:col-span-5 space-y-6">
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-            Live Email Payment Details Preview (`parsePaymentDetail`)
+            Email preview
           </h2>
 
           <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -167,7 +197,7 @@ function SendPaymentEmailContent() {
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] font-bold text-slate-400 uppercase">Parsed Copy Fields ({parsedFields.length}):</div>
+              <div className="text-[10px] font-bold text-slate-400 uppercase">Payment fields ({parsedFields.length})</div>
               {parsedFields.map((f, idx) => (
                 <div key={idx} className="bg-slate-900 p-2.5 rounded border border-slate-800 text-xs">
                   <div className="text-[10px] text-slate-400 font-bold uppercase">{f.label}</div>
@@ -197,8 +227,8 @@ export default function SendPaymentEmailPage() {
   return (
     <div className="space-y-8">
       <div className="border-b border-slate-800 pb-4">
-        <h1 className="text-2xl font-black text-white">Payment Details Composer & Dispatch</h1>
-        <p className="text-xs text-slate-400 mt-1">Paste real account/wallet details below. `parsePaymentDetail` auto-splits it into individually copyable fields for the customer.</p>
+        <h1 className="text-2xl font-black text-white">Send payment details</h1>
+        <p className="text-xs text-slate-400 mt-1">Paste your bank, PayID or wallet details below. Each line becomes a copy-ready field in the customer&apos;s email.</p>
       </div>
 
       <Suspense fallback={<div className="text-center text-slate-400 py-12 text-xs">Loading composer...</div>}>

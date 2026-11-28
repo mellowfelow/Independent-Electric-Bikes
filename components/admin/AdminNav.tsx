@@ -11,9 +11,9 @@ export function AdminNav() {
   const { logout } = useAdminPasscode();
 
   const links = [
-    { href: '/admin/', label: 'Dashboard Hub', icon: LayoutDashboard },
-    { href: '/admin/orders/', label: 'Orders List', icon: ShoppingCart },
-    { href: '/admin/enquiries/', label: 'Enquiries List', icon: MessageSquare },
+    { href: '/admin/', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin/orders/', label: 'Orders', icon: ShoppingCart },
+    { href: '/admin/enquiries/', label: 'Enquiries', icon: MessageSquare },
   ];
 
   return (
