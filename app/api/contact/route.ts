@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
       const address = clean(body.address, 400) || 'Pickup or To Be Confirmed';
 
       // Prices and totals always come from the catalogue, never from the browser.
-      const priced = priceOrder(body.items, paymentMethod);
+      const postcode = cleanLine(body.postcode, 10);
+      const stateHint = cleanLine(body.state, 10);
+      const priced = priceOrder(body.items, paymentMethod, postcode, stateHint);
       if (!priced.order) return fail(priced.error || 'Invalid order.');
       const { items, total, subtotal, accessoryDiscount, cryptoDiscount, shipping } = priced.order;
 

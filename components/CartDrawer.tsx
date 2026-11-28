@@ -77,9 +77,29 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const isMinOrderMet = subtotal >= SHOP.minOrder;
-  const isFreeShipping = subtotal >= SHOP.freeShippingThreshold;
-  const shippingCost = isFreeShipping ? 0 : SHOP.shippingFee;
   const discount = accessoryDiscount(items);
+
+  const [freight, setFreight] = useState<{ shipping: number; zoneLabel: string; freeShippingApplied: boolean; estimated: boolean } | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      if (items.length === 0) { setFreight(null); return; }
+      try {
+        const res = await fetch('/api/shipping/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: items.map((i) => ({ slug: i.slug, quantity: i.quantity })) }),
+          signal: ctrl.signal,
+        });
+        const data = await res.json();
+        if (data.success) setFreight(data.quote);
+      } catch { /* leave previous quote */ }
+    }, 250);
+    return () => { ctrl.abort(); clearTimeout(t); };
+  }, [items]);
+
+  const isFreeShipping = freight?.freeShippingApplied === true;
+  const shippingCost = freight?.shipping ?? 0;
   const totalAmount = subtotal - discount.amount + shippingCost;
 
   if (!isOpen) return null;
@@ -246,9 +266,20 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     <span>-{money(discount.amount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-slate-400">
-                  <span>Freight</span>
-                  <span>{isFreeShipping ? <span className="text-emerald-400 font-bold">FREE</span> : money(SHOP.shippingFee)}</span>
+                <div className="flex flex-col gap-0.5 text-slate-400">
+                  <div className="flex justify-between">
+                    <span>Freight {freight?.estimated && <span className="text-[10px] text-slate-500">(est. {freight.zoneLabel})</span>}</span>
+                    <span>
+                      {isFreeShipping
+                        ? <span className="text-emerald-400 font-bold">FREE</span>
+                        : freight
+                          ? money(shippingCost)
+                          : <span className="text-slate-500 text-[11px]">calculating…</span>}
+                    </span>
+                  </div>
+                  {freight?.estimated && !isFreeShipping && (
+                    <p className="text-[10px] text-slate-500">Enter postcode at checkout for an exact quote.</p>
+                  )}
                 </div>
                 <div className="flex justify-between text-slate-400 text-[11px] pt-1">
                   <span>GST Status</span>

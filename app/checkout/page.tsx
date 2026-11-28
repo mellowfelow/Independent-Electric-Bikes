@@ -102,10 +102,47 @@ export default function CheckoutPage() {
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const isMinOrderMet = subtotal >= SHOP.minOrder;
-  const isFreeShipping = subtotal >= SHOP.freeShippingThreshold;
-  const shippingCost = isFreeShipping ? 0 : SHOP.shippingFee;
   const discount = accessoryDiscount(items);
   const isCrypto = paymentMethod === 'crypto';
+
+  // Live freight quote — recalc whenever cart, postcode or state changes.
+  const [freight, setFreight] = useState<{
+    shipping: number;
+    zoneLabel: string;
+    etaBusinessDays: [number, number];
+    billableWeightKg: number;
+    freeShippingApplied: boolean;
+    reducedRemoteSurcharge: boolean;
+    estimated: boolean;
+  } | null>(null);
+  const [freightLoading, setFreightLoading] = useState(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      if (items.length === 0) { setFreight(null); return; }
+      setFreightLoading(true);
+      try {
+        const res = await fetch('/api/shipping/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: items.map((i) => ({ slug: i.slug, quantity: i.quantity })),
+            postcode,
+            state: stateTerritory,
+          }),
+          signal: ctrl.signal,
+        });
+        const data = await res.json();
+        if (data.success) setFreight(data.quote);
+      } catch { /* network blip — leave previous quote */ }
+      finally { setFreightLoading(false); }
+    }, 350);
+    return () => { ctrl.abort(); clearTimeout(timer); };
+  }, [items, postcode, stateTerritory]);
+
+  const shippingCost = freight?.shipping ?? 0;
+  const isFreeShipping = freight?.freeShippingApplied === true;
   // The crypto discount applies after the accessory discount (same order as the server).
   const cryptoDiscount = isCrypto ? (subtotal - discount.amount) * (SHOP.cryptoDiscount / 100) : 0;
   const finalTotal = subtotal - discount.amount - cryptoDiscount + shippingCost;
@@ -159,7 +196,9 @@ export default function CheckoutPage() {
         paymentMethodLabel: paymentLabel,
         items: items.map((i) => ({ name: i.name, quantity: i.quantity, lineTotalFormatted: money(i.price * i.quantity) })),
         subtotalFormatted: money(subtotal),
-        shippingFormatted: isFreeShipping ? 'Free express freight' : money(shippingCost),
+        shippingFormatted: isFreeShipping
+          ? `Free express freight (${freight?.zoneLabel || 'metro Australia'})`
+          : `${money(shippingCost)} — ${freight?.zoneLabel || 'estimated'}`,
         accessoryDiscountFormatted: discount.amount > 0 ? money(discount.amount) : undefined,
         cryptoDiscountFormatted: cryptoDiscount > 0 ? money(cryptoDiscount) : undefined,
         totalFormatted: money(finalTotal),
@@ -181,6 +220,8 @@ export default function CheckoutPage() {
           email,
           phone,
           address: computedAddress,
+          postcode,
+          state: stateTerritory,
           paymentMethod,
           channel,
           items,
@@ -645,18 +686,31 @@ export default function CheckoutPage() {
                     <span className="font-semibold text-white">{money(subtotal)}</span>
                   </div>
 
-                  <div className="flex justify-between text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Truck className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Freight Courier Shipping</span>
-                    </span>
-                    <span>
-                      {isFreeShipping ? (
-                        <span className="text-emerald-400 font-bold">FREE</span>
-                      ) : (
-                        money(SHOP.shippingFee)
-                      )}
-                    </span>
+                  <div className="flex flex-col gap-1 text-slate-400">
+                    <div className="flex justify-between">
+                      <span className="flex items-center gap-1">
+                        <Truck className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Freight Courier Shipping</span>
+                      </span>
+                      <span>
+                        {freightLoading ? (
+                          <span className="text-slate-500 text-[11px]">calculating…</span>
+                        ) : isFreeShipping ? (
+                          <span className="text-emerald-400 font-bold">FREE</span>
+                        ) : freight ? (
+                          <span className="font-semibold text-white">{money(shippingCost)}</span>
+                        ) : (
+                          <span className="text-slate-500 text-[11px]">—</span>
+                        )}
+                      </span>
+                    </div>
+                    {freight && (
+                      <p className="text-[10px] text-slate-500 pl-5 leading-relaxed">
+                        {freight.zoneLabel} · {freight.billableWeightKg} kg billable · ETA {freight.etaBusinessDays[0]}–{freight.etaBusinessDays[1]} business days
+                        {freight.estimated && ' · enter your postcode for an exact quote'}
+                        {freight.reducedRemoteSurcharge && ' · remote surcharge after free-shipping threshold'}
+                      </p>
+                    )}
                   </div>
 
                   {discount.amount > 0 && (
@@ -684,12 +738,20 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Free Shipping Alert Bar */}
-                {!isFreeShipping && (
+                {/* Free Shipping Alert Bar — only when subtotal is under threshold. */}
+                {subtotal < SHOP.freeShippingThreshold && (
                   <div className="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
                     <Truck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                     <span>
-                      Add <strong>{money(SHOP.freeShippingThreshold - subtotal)}</strong> more for Free Express Courier Delivery across Australia!
+                      Add <strong>{money(SHOP.freeShippingThreshold - subtotal)}</strong> more for Free Express Courier Delivery across metro Australia!
+                    </span>
+                  </div>
+                )}
+                {subtotal >= SHOP.freeShippingThreshold && freight?.reducedRemoteSurcharge && (
+                  <div className="mt-4 p-3 bg-amber-950/40 rounded-xl border border-amber-800/50 text-[11px] text-amber-200 flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    <span>
+                      Metro Australia ships <strong>free</strong> at this subtotal. {freight.zoneLabel} carries a reduced <strong>{money(shippingCost)}</strong> surcharge to cover long-haul freight.
                     </span>
                   </div>
                 )}
