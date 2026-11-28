@@ -11,7 +11,12 @@
     "payment_methods": ["bank-transfer", "payid", "crypto-BTC", "crypto-USDT"],
     "currency": "AUD",
     "minimum_order_aud": "350",
-    "free_shipping_threshold_aud": "1500"
+    "free_shipping_threshold_aud": "1500",
+    "shipping": {
+      "model": "postcode-weight",
+      "quote_endpoint": "https://independentelectricbikes.com.au/api/shipping/quote",
+      "description": "Freight auto-calculated from Australian postcode + cart weight/cubic size. Free in metro VIC/NSW/ACT/QLD/SA over AUD 1,500; reduced long-haul surcharge in WA/TAS/NT and remote outback."
+    }
   },
   "contact": {
     "whatsapp": "https://wa.me/61480811308?text=Hi%20INDEPENDENT%20ELECTRIC%20BIKES%2C%20",

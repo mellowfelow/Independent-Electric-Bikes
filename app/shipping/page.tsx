@@ -10,7 +10,7 @@ const free = `$${SHOP.freeShippingThreshold.toLocaleString('en-AU')}`;
 
 export const metadata: Metadata = withSocial({
   title: fitTitle('Electric Bike Delivery Australia'),
-  description: fitDesc(`Electric bike delivery Australia-wide. Free express freight on orders over ${free}, flat $${SHOP.shippingFee} otherwise. Tracked courier from our Brunswick, VIC warehouse.`),
+  description: fitDesc(`Electric bike delivery Australia-wide. Freight auto-calculated at checkout from your postcode and cart weight. Free express freight on metro orders over ${free}. Tracked courier from our Brunswick, VIC warehouse.`),
 }, '/shipping/');
 
 export default function ShippingPage() {
@@ -35,14 +35,16 @@ export default function ShippingPage() {
           body: (
             <UL>
               <li>
-                <strong className="text-white">Free express freight</strong> on orders over {free} AUD, across Victoria and metro Australian cities.
+                <strong className="text-white">Auto-calculated at checkout</strong> from your postcode and the weight and size of the items in your cart. We use tracked road express for metro and long-haul couriers for regional and remote addresses.
               </li>
               <li>
-                <strong className="text-white">Flat ${SHOP.shippingFee} AUD</strong> freight on orders below {free} AUD.
+                <strong className="text-white">Free express freight</strong> on orders over {free} AUD to metro Victoria, NSW/ACT, Queensland and South Australia.
+              </li>
+              <li>
+                A reduced long-haul surcharge still applies over {free} AUD to Perth metro, WA regional, Tasmania, the Northern Territory and remote outback postcodes, because those lanes cost a multiple of the metro rate.
               </li>
               <li>The minimum order value is ${SHOP.minOrder} AUD.</li>
-              <li>If your address is regional or remote, contact us before ordering and we will confirm the freight arrangements for your location.</li>
-              <li>Shipping is calculated in your cart at checkout and shown before you place your order.</li>
+              <li>Enter your postcode on the checkout page to see the exact freight cost and estimated transit window before you place your order.</li>
             </UL>
           ),
         },

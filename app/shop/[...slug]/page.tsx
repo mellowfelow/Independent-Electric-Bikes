@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { PRODUCTS, MASTER_TAXONOMY, SITE, SHOP } from '@/config/site';
+import { quoteFreight } from '@/lib/shipping';
 import { money } from '@/lib/order';
 import { productSrcSet } from '@/lib/productImage';
 import { brandOf, brandNameOf, productTrail, categoryMetaDescription, categoryTitle, productMetaDescription, productTitle, resolveCategory } from '@/lib/catalog';
@@ -100,11 +101,16 @@ export default async function ShopCatchAllPage(props: { params: Promise<{ slug: 
       offers: {
         '@type': 'Offer',
         url: `https://${SITE.domain}/shop/${product.category}/${product.slug}/`,
-        // Shipping: free if the order qualifies for free express freight; otherwise the flat fee.
-        // deliveryTime matches the shipping page - handling 1-2 business days from Brunswick, transit 2-10 days nationwide.
+        // Shipping: a representative Melbourne metro quote at the product's own price, which is also
+        // the free-shipping case when the product's price already clears the threshold. Regional and
+        // interstate buyers see the live quote at checkout from /api/shipping/quote.
         shippingDetails: {
           '@type': 'OfferShippingDetails',
-          shippingRate: { '@type': 'MonetaryAmount', value: product.price >= SHOP.freeShippingThreshold ? 0 : SHOP.shippingFee, currency: 'AUD' },
+          shippingRate: {
+            '@type': 'MonetaryAmount',
+            value: quoteFreight([{ slug: product.slug, quantity: 1 }], product.price, '3000', 'VIC').shipping,
+            currency: 'AUD',
+          },
           shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'AU' },
           deliveryTime: {
             '@type': 'ShippingDeliveryTime',

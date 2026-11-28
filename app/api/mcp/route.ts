@@ -233,7 +233,12 @@ export async function POST(req: NextRequest) {
       const policies = {
         minimumOrderAUD: SHOP.minOrder,
         freeShippingThresholdAUD: SHOP.freeShippingThreshold,
-        flatShippingFeeAUD: SHOP.shippingFee,
+        shipping: {
+          model: 'postcode-weight',
+          description: 'Freight is auto-calculated at checkout from the Australian destination postcode and the cart items\' actual + cubic weight. Call /api/shipping/quote with { items, postcode, state } for an exact quote.',
+          freeShippingZones: ['VIC_METRO', 'VIC_REGIONAL', 'NSW_ACT_METRO', 'NSW_REGIONAL', 'QLD_METRO', 'QLD_REGIONAL', 'SA_METRO', 'SA_REGIONAL'],
+          reducedSurchargeZones: ['WA_METRO', 'WA_REGIONAL', 'TAS', 'NT', 'REMOTE'],
+        },
         cryptoDiscountPercent: SHOP.cryptoDiscount,
         paymentMethods: SHOP.paymentMethods,
         warranty: '2-Year Frame Warranty & 12-Month Electrical Warranty by VYRON Industries',

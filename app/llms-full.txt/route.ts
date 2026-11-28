@@ -21,8 +21,9 @@ export function GET() {
   lines.push(`- Phone / WhatsApp: ${CONTACT.phone}`);
   lines.push(`- Email: ${CONTACT.email}`);
   lines.push(`- Minimum order: $${SHOP.minOrder} ${SITE.currency}`);
-  lines.push(`- Free express freight threshold: $${SHOP.freeShippingThreshold.toLocaleString('en-AU')} ${SITE.currency}`);
-  lines.push(`- Flat shipping fee below threshold: $${SHOP.shippingFee} ${SITE.currency}`);
+  lines.push(`- Freight: auto-calculated at checkout from the customer's Australian postcode and the cart's weight and cubic size`);
+  lines.push(`- Free express freight threshold: $${SHOP.freeShippingThreshold.toLocaleString('en-AU')} ${SITE.currency} on orders to metro VIC / NSW / ACT / QLD / SA`);
+  lines.push(`- Reduced long-haul surcharge over the threshold still applies to Perth metro, WA regional, Tasmania, Northern Territory and remote outback postcodes`);
   lines.push(`- Crypto discount: ${SHOP.cryptoDiscount}% when paying BTC / USDT`);
   lines.push(`- Payment methods: ${SHOP.paymentMethods.join(', ')}`);
   lines.push('');

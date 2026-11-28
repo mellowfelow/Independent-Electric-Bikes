@@ -17,7 +17,7 @@ export function GET() {
     `- **Phone / WhatsApp:** ${CONTACT.phone}`,
     `- **Email:** ${CONTACT.email}`,
     `- **Minimum Order:** $${SHOP.minOrder} ${SITE.currency}`,
-    `- **Free Express Freight:** Orders over $${SHOP.freeShippingThreshold.toLocaleString('en-AU')} ${SITE.currency}`,
+    `- **Freight:** Auto-calculated at checkout from the customer's postcode and the cart's weight and cubic size (Couriers Please / StarTrack Premium zones). Free express freight on orders over $${SHOP.freeShippingThreshold.toLocaleString('en-AU')} ${SITE.currency} to metro VIC / NSW / ACT / QLD / SA; reduced long-haul surcharge still applies to WA, Tasmania, NT and remote outback postcodes`,
     `- **Payment:** Bank transfer, PayID and cryptocurrency (BTC / USDT). ${SHOP.cryptoDiscount}% discount when paying by cryptocurrency`,
     `- **Accessory discount:** ${SHOP.accessoryDiscount}% off parts and accessories (Batteries, Parts & Kits; Safety, Locks & Carry) when the same order includes an e-vehicle`,
     `- **Catalogue size:** ${PRODUCTS.length} products`,

@@ -118,6 +118,11 @@ export function GET() {
       currency: SITE.currency,
       minimumOrderAUD: SHOP.minOrder,
       freeShippingThresholdAUD: SHOP.freeShippingThreshold,
+      shipping: {
+        model: 'postcode-weight',
+        quoteEndpoint: '/api/shipping/quote',
+        description: 'Freight auto-calculated from Australian postcode + cart weight/cubic size. Free in metro VIC/NSW/ACT/QLD/SA over the threshold; reduced surcharge in WA/TAS/NT/Remote.',
+      },
       paymentMethods: SHOP.paymentMethods,
       contact: { whatsapp: `+${CONTACT.whatsapp}`, email: CONTACT.email },
     },
