@@ -435,6 +435,7 @@ export const PRODUCT_IMAGES: Record<string, string> = {
   'sur-ron-light-bee-youth-edition': '/images/products/sur-ron-light-bee-youth-edition.754a2721.webp',
   'sur-ron-storm-bee': '/images/products/sur-ron-storm-bee.61daa621.webp',
   'sur-ron-ultra-bee': '/images/products/sur-ron-ultra-bee.7754abc4.webp',
+  'sur-ron-ultra-bee-hp': '/images/products/sur-ron-ultra-bee-hp.e69680cc.webp',
   'swagtron-t6-outlaw-off-road': '/images/products/swagtron-t6-outlaw-off-road.6b26a315.webp',
   'swissstop-disc-27e-brake-pads-shimano-tektro': '/images/products/swissstop-disc-27e-brake-pads-shimano-tektro.5a600b11.webp',
   'taiga-orca-carbon-electric-jet-ski': '/images/products/taiga-orca-carbon-electric-jet-ski.c0d2982f.webp',

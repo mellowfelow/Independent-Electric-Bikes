@@ -66,4 +66,25 @@ export const VERIFIED: Record<string, VerifiedInfo> = {
     },
     filters: { motorType: 'Mid-Drive', brakeType: 'Hydraulic Disc' },
   },
+  'sur-ron-ultra-bee-hp': {
+    checked: '2026-12-07',
+    sources: [
+      { label: 'Sur-Ron - Ultra Bee HP T 24.5kW MY26', url: 'https://sur-ron.co.uk/ultra-bee-hp-t-24-5kw-my26/' },
+      { label: 'Sur-Ron - Ultra Bee HP X 24.5kW MY26', url: 'https://sur-ron.co.uk/ultra-bee-hp-x-24-5kw-my26/' },
+      { label: 'Sur-Ron - Ultra Bee HP MY25 (no longer sold new)', url: 'https://sur-ron.co.uk/?p=618' },
+    ],
+    note: 'Specifications are the MY26 Ultra Bee HP as published on the Sur-Ron UK site; the older MY25 HP had lower power (18 kW, 21 kW Turbo). Power and range are manufacturer claims (range quoted at 31 mph). The HP T is listed by Sur-Ron as road legal (the HP X is off-road only); weight is 91 kg (T) or 88.5 kg (X), and road registration depends on the variant and your state, so confirm with us before ordering.',
+    specs: {
+      motor: 'Mid-drive, 24.5 kW peak (Turbo) / 21.5 kW (Sport), 520 N·m at the wheel',
+      battery: '74V 60Ah lithium-ion, 20-80% charge in 2.5 hours',
+      range: 'Up to 115 km (71.5 miles) at 50 km/h (31 mph), manufacturer claim',
+      topSpeed: '95 km/h (59 mph)',
+      brakes: 'Upgraded motorcycle-grade brakes',
+      weight: '88.5-91 kg (X / T, see note)',
+      payload: '100 kg carrying capacity',
+      frame: 'Forged aluminium alloy double cradle frame and swingarm; 240 mm fork travel, 85 mm rear shock travel',
+      gears: 'Belt primary / chain secondary drive; Eco, Daily, Sport, Crawl, Reverse and Turbo modes',
+    },
+    filters: { motorType: 'Mid-Drive', batteryRange: '50km+ Long Range' },
+  },
 };
