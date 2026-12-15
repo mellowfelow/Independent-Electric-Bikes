@@ -209,7 +209,7 @@ function SendPaymentEmailContent() {
         </div>
 
         <WhatsAppSendPanel
-          customerPhone={order?.phone || '+61480811308'}
+          customerPhone={order?.phone || '+61480812034'}
           customerName={order?.customerName || 'Customer'}
           orderRef={refCode}
           amountFormatted={money(totalAmt)}

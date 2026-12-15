@@ -16,7 +16,7 @@
       },
       "order": {
         "type": "commerce",
-        "url": "https://wa.me/61480811308?text=Hi%20INDEPENDENT%20ELECTRIC%20BIKES%2C%20",
+        "url": "https://wa.me/61480812034?text=Hi%20INDEPENDENT%20ELECTRIC%20BIKES%2C%20",
         "description": "Place orders via WhatsApp or Email"
       },
       "compare": {
@@ -75,7 +75,7 @@
     {
       "id": "order",
       "type": "commerce",
-      "url": "https://wa.me/61480811308?text=Hi%20INDEPENDENT%20ELECTRIC%20BIKES%2C%20",
+      "url": "https://wa.me/61480812034?text=Hi%20INDEPENDENT%20ELECTRIC%20BIKES%2C%20",
       "description": "Place orders via WhatsApp or Email"
     },
     {

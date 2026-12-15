@@ -8,7 +8,7 @@ This is the long-form record that complements `CLAUDE.md` (rules only).
 - **Legal entity:** VYRON INDUSTRIES PTY LTD
 - **ABN:** 23 618 699 479 (active since 24 Apr 2017)
 - **HQ:** 380 Sydney Road, Brunswick VIC 3056, Australia
-- **Phone / WhatsApp:** +61 480 811 308
+- **Phone / WhatsApp:** +61 480 812 034
 - **Email:** sales@independentelectricbikes.com.au
 - **Domain:** independentelectricbikes.com.au
 - **Deploy target:** Vercel (Pro — supports WebBot Auth, extra agent surface area)

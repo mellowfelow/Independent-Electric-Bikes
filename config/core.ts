@@ -19,9 +19,9 @@ export const SITE = {
 
 export const CONTACT = {
   email: 'sales@independentelectricbikes.com.au',
-  phone: '+61 480 811 308',
-  phoneDisplay: '0480 811 308',
-  whatsapp: '61480811308',
+  phone: '+61 480 812 034',
+  phoneDisplay: '0480 812 034',
+  whatsapp: '61480812034',
   address: '380 Sydney Road, Brunswick VIC 3056, Australia',
   hq: 'Victoria, Australia',
   country: 'Australia',
@@ -64,7 +64,7 @@ export const REPLY = {
   dispatchLine: 'Orders dispatch directly from our Brunswick, VIC facility with tracked courier freight.',
   channels: {
     email: 'orders@independentelectricbikes.com.au',
-    whatsapp: '61480811308',
+    whatsapp: '61480812034',
   },
   paymentMethods: [
     {
@@ -90,8 +90,8 @@ export const REPLY = {
 
 export const CHAT = {
   channels: [
-    { type: 'whatsapp' as const, value: '61480811308', label: 'WhatsApp Direct Chat' },
-    { type: 'phone' as const, value: '+61480811308', label: 'Call 0480 811 308' },
+    { type: 'whatsapp' as const, value: '61480812034', label: 'WhatsApp Direct Chat' },
+    { type: 'phone' as const, value: '+61480812034', label: 'Call 0480 812 034' },
     { type: 'email' as const, value: 'sales@independentelectricbikes.com.au', label: 'Email Sales Support' },
   ],
 };
