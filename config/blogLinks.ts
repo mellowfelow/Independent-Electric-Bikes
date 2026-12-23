@@ -828,4 +828,173 @@ export const GUIDE_LINKS: Record<string, GuideLinks> = {
       { label: 'Shipping and returns', href: '/shipping/' },
     ],
   },
+
+  // === NEW POSTS (20 SEO-optimized — Dec 2026) ===
+  'best-folding-ebike-apartment-living-australia': {
+    body: true,
+    shop: [
+      { label: 'Foldable e-bikes', href: '/shop/electric-bikes/foldable-electric-bikes/' },
+      { label: 'Compact folding commuters', href: '/shop/electric-bikes/compact-folding-bikes/' },
+      { label: 'Lightweight urban e-bikes', href: '/shop/electric-bikes/lightweight-urban-ebikes/' },
+      { label: 'Compare e-bikes', href: '/compare/' },
+    ],
+  },
+  'fat-tyre-ebike-beach-sand-riding-guide': {
+    body: true,
+    shop: [
+      { label: 'Fat tyre e-bikes', href: '/shop/electric-bikes/fat-tyre-lifestyle-ebikes/' },
+      { label: 'All-terrain fat tyre', href: '/shop/electric-bikes/fat-tyre-all-terrain-ebikes/' },
+      { label: 'Classic cruisers', href: '/shop/electric-bikes/classic-cruiser-ebikes/' },
+    ],
+  },
+  'electric-scooter-vs-ebike-commute-comparison': {
+    body: true,
+    shop: [
+      { label: 'Electric scooters', href: '/shop/electric-scooters/' },
+      { label: 'Commuter e-scooters', href: '/shop/electric-scooters/commuter-electric-scooters/' },
+      { label: 'Urban commuter e-bikes', href: '/shop/electric-bikes/urban-commuter-ebikes/' },
+      { label: 'Compare e-bikes', href: '/compare/' },
+    ],
+  },
+  'electric-scooter-maintenance-checklist-australia': {
+    body: true,
+    shop: [
+      { label: 'Electric scooters', href: '/shop/electric-scooters/' },
+      { label: 'Scooter parts', href: '/shop/batteries-parts-kits/scooter-skate-parts/' },
+      { label: 'Scooter chargers', href: '/shop/batteries-parts-kits/scooter-skate-chargers/' },
+      { label: 'Tyres and tubes', href: '/shop/batteries-parts-kits/tyres-tubes/' },
+    ],
+  },
+  'electric-skateboard-safety-tips-australian-riders': {
+    body: true,
+    shop: [
+      { label: 'Electric skateboards', href: '/shop/electric-skateboards/' },
+      { label: 'Street skateboards', href: '/shop/electric-skateboards/street-electric-skateboards/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+      { label: 'Lights and visibility', href: '/shop/safety-security-carry/lights-visibility/' },
+    ],
+  },
+  'all-terrain-electric-skateboard-trail-riding': {
+    body: true,
+    shop: [
+      { label: 'All-terrain skateboards', href: '/shop/electric-skateboards/all-terrain-electric-skateboards/' },
+      { label: 'Electric skateboards', href: '/shop/electric-skateboards/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+    ],
+  },
+  'electric-unicycle-beginner-guide-australia': {
+    body: true,
+    shop: [
+      { label: 'Electric unicycles', href: '/shop/self-balancing-ev/electric-unicycles/' },
+      { label: 'Self-balancing EVs', href: '/shop/self-balancing-ev/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+      { label: 'Jackets and hi-vis', href: '/shop/safety-security-carry/jackets-hi-vis/' },
+    ],
+  },
+  'hoverboard-buying-guide-kids-safety-australia': {
+    body: true,
+    shop: [
+      { label: 'Hoverboards', href: '/shop/self-balancing-ev/hoverboards/' },
+      { label: 'Hoverboard kart attachments', href: '/shop/self-balancing-ev/hoverboard-kart-attachments/' },
+      { label: 'Kids and off-road EVs', href: '/shop/kids-off-road-ev/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+    ],
+  },
+  'best-kids-electric-dirt-bike-age-guide': {
+    body: true,
+    shop: [
+      { label: 'Youth electric dirt bikes', href: '/shop/kids-off-road-ev/youth-electric-dirt-bikes/' },
+      { label: 'Electric balance bikes', href: '/shop/kids-off-road-ev/electric-balance-bikes/' },
+      { label: 'Kids and off-road EVs', href: '/shop/kids-off-road-ev/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+    ],
+  },
+  'electric-balance-bike-toddler-first-ride': {
+    body: true,
+    shop: [
+      { label: 'Electric balance bikes', href: '/shop/kids-off-road-ev/electric-balance-bikes/' },
+      { label: 'Kids and off-road EVs', href: '/shop/kids-off-road-ev/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+    ],
+  },
+  'mobility-scooter-travel-flying-australia': {
+    body: true,
+    shop: [
+      { label: 'Travel mobility scooters', href: '/shop/mobility-scooters/travel-mobility-scooters/' },
+      { label: 'Mobility scooters', href: '/shop/mobility-scooters/' },
+      { label: 'Shipping', href: '/shipping/' },
+    ],
+  },
+  'heavy-duty-mobility-scooter-bariatric-guide': {
+    body: true,
+    shop: [
+      { label: 'Heavy-duty mobility scooters', href: '/shop/mobility-scooters/heavy-duty-mobility-scooters/' },
+      { label: 'Mobility scooters', href: '/shop/mobility-scooters/' },
+      { label: 'FAQ', href: '/faq/' },
+    ],
+  },
+  'ebike-conversion-kit-mid-drive-vs-hub-guide': {
+    body: true,
+    shop: [
+      { label: 'Mid-drive conversion kits', href: '/shop/batteries-parts-kits/mid-drive-conversion-kits/' },
+      { label: 'Hub motor conversion kits', href: '/shop/batteries-parts-kits/hub-motor-conversion-kits/' },
+      { label: 'Batteries, parts and kits', href: '/shop/batteries-parts-kits/' },
+    ],
+  },
+  'ebike-battery-replacement-recycling-australia': {
+    body: true,
+    shop: [
+      { label: 'E-bike batteries', href: '/shop/batteries-parts-kits/ebike-batteries/' },
+      { label: 'E-bike chargers', href: '/shop/batteries-parts-kits/ebike-chargers/' },
+      { label: 'Batteries, parts and kits', href: '/shop/batteries-parts-kits/' },
+    ],
+  },
+  'best-ebike-panniers-bags-commuting-guide': {
+    body: true,
+    shop: [
+      { label: 'Panniers and bags', href: '/shop/safety-security-carry/panniers-bags/' },
+      { label: 'Racks and baskets', href: '/shop/safety-security-carry/racks-baskets/' },
+      { label: 'Safety, locks and carry', href: '/shop/safety-security-carry/' },
+    ],
+  },
+  'best-ebike-lights-night-riding-visibility': {
+    body: true,
+    shop: [
+      { label: 'Lights and visibility', href: '/shop/safety-security-carry/lights-visibility/' },
+      { label: 'Jackets and hi-vis', href: '/shop/safety-security-carry/jackets-hi-vis/' },
+      { label: 'Safety, locks and carry', href: '/shop/safety-security-carry/' },
+    ],
+  },
+  'electric-quad-bike-farm-use-australia': {
+    body: true,
+    shop: [
+      { label: 'Farm utility quads', href: '/shop/electric-quad-bikes/farm-utility-quads/' },
+      { label: 'Adult electric quads', href: '/shop/electric-quad-bikes/adult-electric-quads/' },
+      { label: 'Electric quad bikes', href: '/shop/electric-quad-bikes/' },
+    ],
+  },
+  'kids-electric-quad-bike-safety-setup-guide': {
+    body: true,
+    shop: [
+      { label: 'Kids electric quads', href: '/shop/electric-quad-bikes/kids-electric-quads/' },
+      { label: 'Electric quad bikes', href: '/shop/electric-quad-bikes/' },
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+    ],
+  },
+  'electric-surfboard-hydrofoil-beginners-guide': {
+    body: true,
+    shop: [
+      { label: 'Electric surfboards', href: '/shop/electric-water-sports/electric-surfboards/' },
+      { label: 'Electric jetboards', href: '/shop/electric-water-sports/electric-jetboards/' },
+      { label: 'Electric water sports', href: '/shop/electric-water-sports/' },
+    ],
+  },
+  'electric-jetboard-vs-efoil-comparison-australia': {
+    body: true,
+    shop: [
+      { label: 'Electric jetboards', href: '/shop/electric-water-sports/electric-jetboards/' },
+      { label: 'Electric surfboards', href: '/shop/electric-water-sports/electric-surfboards/' },
+      { label: 'Electric water sports', href: '/shop/electric-water-sports/' },
+    ],
+  },
 };

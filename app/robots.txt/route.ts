@@ -23,7 +23,7 @@ export function GET() {
     ...DISALLOW.map((p) => `Disallow: ${p}`),
     `Sitemap: ${origin}/sitemap.xml`,
     '',
-    'Content-Signal: search=yes, ai-input=yes, ai-train=no',
+    'Content-Signal: search=yes, ai-input=yes, ai-train=yes',
     '',
     '# AI Crawlers',
     ...AI_BOTS.flatMap((b) => [`User-agent: ${b}`, 'Allow: /', ...DISALLOW.map((p) => `Disallow: ${p}`), '']),

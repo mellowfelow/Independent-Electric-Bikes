@@ -5,37 +5,81 @@ import { ACTIVE_BRANDS } from '@/config/brands';
 import { BLOG_IMAGES } from '@/config/data/blogImages';
 
 const base = `https://${SITE.domain}`;
+const BUILD_DATE = new Date();
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = [];
-  const add = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' | 'monthly', lastModified?: Date, images?: string[]) =>
-    entries.push({ url: `${base}${path}`, ...(lastModified ? { lastModified } : {}), changeFrequency, priority, ...(images?.length ? { images } : {}) });
+export async function generateSitemaps() {
+  return [{ id: 'pages' }, { id: 'categories' }, { id: 'products' }, { id: 'brands' }, { id: 'blog' }];
+}
 
-  add('/', 1, 'daily');
-  for (const p of ['/shop/', '/brands/', '/blog/', '/compare/', '/about/', '/faq/', '/contact/', '/shipping/', '/returns/']) add(p, 0.8, 'weekly');
+export default async function sitemap({ id }: { id: string }): Promise<MetadataRoute.Sitemap> {
+  switch (id) {
+    case 'pages':
+      return [
+        { url: `${base}/`, lastModified: BUILD_DATE, changeFrequency: 'daily', priority: 1 },
+        ...['/shop/', '/brands/', '/blog/', '/compare/', '/about/', '/faq/', '/contact/', '/shipping/', '/returns/'].map((p) => ({
+          url: `${base}${p}`,
+          lastModified: BUILD_DATE,
+          changeFrequency: 'weekly' as const,
+          priority: 0.8,
+        })),
+        ...['/privacy/', '/terms/'].map((p) => ({
+          url: `${base}${p}`,
+          lastModified: BUILD_DATE,
+          changeFrequency: 'monthly' as const,
+          priority: 0.3,
+        })),
+      ];
 
-  for (const p of ['/privacy/', '/terms/']) add(p, 0.3, 'monthly');
-
-  const seen = new Set<string>();
-  for (const main of MASTER_TAXONOMY) {
-    add(`/shop/${main.slug}/`, 0.9, 'daily');
-    for (const sub of main.subcategories) {
-      add(`/shop/${main.slug}/${sub.slug}/`, 0.8, 'weekly');
-      for (const item of sub.items ?? []) add(`/shop/${main.slug}/${item.slug}/`, 0.7, 'weekly');
+    case 'categories': {
+      const entries: MetadataRoute.Sitemap = [];
+      for (const main of MASTER_TAXONOMY) {
+        entries.push({ url: `${base}/shop/${main.slug}/`, lastModified: BUILD_DATE, changeFrequency: 'daily', priority: 0.9 });
+        for (const sub of main.subcategories) {
+          entries.push({ url: `${base}/shop/${main.slug}/${sub.slug}/`, lastModified: BUILD_DATE, changeFrequency: 'weekly', priority: 0.8 });
+          for (const item of sub.items ?? [])
+            entries.push({ url: `${base}/shop/${main.slug}/${item.slug}/`, lastModified: BUILD_DATE, changeFrequency: 'weekly', priority: 0.7 });
+        }
+      }
+      return entries;
     }
+
+    case 'products': {
+      const seen = new Set<string>();
+      const entries: MetadataRoute.Sitemap = [];
+      for (const p of PRODUCTS) {
+        const path = `/shop/${p.category}/${p.slug}/`;
+        if (seen.has(path)) continue;
+        seen.add(path);
+        const img = p.images?.[0];
+        entries.push({
+          url: `${base}${path}`,
+          lastModified: BUILD_DATE,
+          changeFrequency: 'weekly',
+          priority: 0.6,
+          ...(img && !img.endsWith('.svg') ? { images: [img.startsWith('http') ? img : `${base}${img}`] } : {}),
+        });
+      }
+      return entries;
+    }
+
+    case 'brands':
+      return ACTIVE_BRANDS.map((b) => ({
+        url: `${base}/brands/${b.slug}/`,
+        lastModified: BUILD_DATE,
+        changeFrequency: 'weekly' as const,
+        priority: 0.6,
+      }));
+
+    case 'blog':
+      return POSTS.filter((x) => GUIDE_LINKS[x.slug]?.body).map((post) => ({
+        url: `${base}/blog/${post.slug}/`,
+        lastModified: new Date(post.date),
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+        ...(BLOG_IMAGES[post.slug] ? { images: [`${base}${BLOG_IMAGES[post.slug].src}`] } : {}),
+      }));
+
+    default:
+      return [];
   }
-
-  // One canonical URL per product (matches ProductCard links).
-  for (const p of PRODUCTS) {
-    const path = `/shop/${p.category}/${p.slug}/`;
-    if (seen.has(path)) continue;
-    seen.add(path);
-    const img = p.images?.[0];
-    add(path, 0.6, 'weekly', undefined, img && !img.endsWith('.svg') ? [img.startsWith('http') ? img : `${base}${img}`] : undefined);
-  }
-
-  for (const b of ACTIVE_BRANDS) add(`/brands/${b.slug}/`, 0.6, 'weekly');
-  for (const post of POSTS.filter((x) => GUIDE_LINKS[x.slug]?.body)) add(`/blog/${post.slug}/`, 0.6, 'monthly', new Date(post.date), BLOG_IMAGES[post.slug] ? [`${base}${BLOG_IMAGES[post.slug].src}`] : undefined);
-
-  return entries;
 }
