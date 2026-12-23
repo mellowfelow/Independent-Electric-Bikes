@@ -1194,6 +1194,46 @@ export const POSTS = [
     readTime: '7 min read',
     image: '/images/blog/placeholder.svg',
   },
+  // Additional new posts — Electric Bikes / Cargo & Family
+  {
+    slug: 'electric-cargo-bike-family-school-run-guide',
+    title: 'Electric Cargo Bikes for Families: School Runs, Groceries & Replacing the Second Car',
+    excerpt: 'How to choose a cargo e-bike for the school run and weekly shop — long-tail vs front-loader, motor sizing for hills, child safety features and cost savings.',
+    category: 'Cargo Lifestyle',
+    date: '2026-12-20',
+    readTime: '7 min read',
+    image: '/images/blog/placeholder.svg',
+  },
+  // Electric Scooters / Long-Range
+  {
+    slug: 'long-range-electric-scooter-commuting-tips',
+    title: 'Long-Range Electric Scooter Commuting: Real-World Range, Charging and Comfort Tips',
+    excerpt: 'Advertised range vs actual range, battery strategy for 20 km commutes, tyre choice, suspension needs and route planning for long-distance e-scooter riders.',
+    category: 'Scooter Guides',
+    date: '2026-12-16',
+    readTime: '6 min read',
+    image: '/images/blog/placeholder.svg',
+  },
+  // Batteries, Parts & Kits
+  {
+    slug: 'ebike-battery-care-lifespan-guide',
+    title: 'E-Bike Battery Care: How to Double Your Lithium-Ion Battery Lifespan',
+    excerpt: 'Charging habits, storage temperature, cycle management and warning signs — practical steps to extend your e-bike battery from 3 years to 5 or more.',
+    category: 'Parts & Kits',
+    date: '2026-12-12',
+    readTime: '6 min read',
+    image: '/images/blog/placeholder.svg',
+  },
+  // Safety, Security & Carry
+  {
+    slug: 'ebike-helmet-guide-australian-laws-safety',
+    title: 'E-Bike Helmet Guide: Australian Laws, Standards and What to Look For',
+    excerpt: 'Helmet laws by state, AS/NZS 2063 vs international standards, MIPS technology, fit guide, visibility features and when to replace your helmet.',
+    category: 'Safety & Gear',
+    date: '2026-12-08',
+    readTime: '6 min read',
+    image: '/images/blog/placeholder.svg',
+  },
 ];
 
 export const FAQ = [

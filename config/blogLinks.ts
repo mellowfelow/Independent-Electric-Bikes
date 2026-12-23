@@ -997,4 +997,36 @@ export const GUIDE_LINKS: Record<string, GuideLinks> = {
       { label: 'Electric water sports', href: '/shop/electric-water-sports/' },
     ],
   },
+  'electric-cargo-bike-family-school-run-guide': {
+    body: true,
+    shop: [
+      { label: 'Cargo & family e-bikes', href: '/shop/electric-bikes/cargo-family-ebikes/' },
+      { label: 'Child seats', href: '/shop/safety-security-carry/child-seats/' },
+      { label: 'Panniers & bags', href: '/shop/safety-security-carry/panniers-bags/' },
+    ],
+  },
+  'long-range-electric-scooter-commuting-tips': {
+    body: true,
+    shop: [
+      { label: 'Long-range scooters', href: '/shop/electric-scooters/long-range-electric-scooters/' },
+      { label: 'Commuter scooters', href: '/shop/electric-scooters/commuter-electric-scooters/' },
+      { label: 'Scooter accessories', href: '/shop/safety-security-carry/' },
+    ],
+  },
+  'ebike-battery-care-lifespan-guide': {
+    body: true,
+    shop: [
+      { label: 'E-bike batteries', href: '/shop/batteries-parts-kits/ebike-batteries/' },
+      { label: 'Chargers', href: '/shop/batteries-parts-kits/ebike-chargers/' },
+      { label: 'Batteries, parts & kits', href: '/shop/batteries-parts-kits/' },
+    ],
+  },
+  'ebike-helmet-guide-australian-laws-safety': {
+    body: true,
+    shop: [
+      { label: 'Helmets', href: '/shop/safety-security-carry/helmets/' },
+      { label: 'Lights & visibility', href: '/shop/safety-security-carry/lights-reflectors/' },
+      { label: 'Safety, security & carry', href: '/shop/safety-security-carry/' },
+    ],
+  },
 };
