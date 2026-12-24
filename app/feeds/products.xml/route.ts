@@ -55,7 +55,7 @@ export async function GET() {
     const img = imageUrl(p);
 
     return `    <item>
-      <g:id>${escapeXml(p.slug)}</g:id>
+      <g:id>${escapeXml(p.slug.slice(0, 50))}</g:id>
       <title>${escapeXml(p.name)}</title>
       <description>${escapeXml(p.shortDescription || p.description)}</description>
       <link>${link}</link>
