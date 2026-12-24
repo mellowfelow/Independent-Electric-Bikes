@@ -48,7 +48,7 @@
         },
         execute: async ({ message }) => {
           const greeting = "Hi INDEPENDENT ELECTRIC BIKES, ";
-          const url = `https://wa.me/61480812034?text=${encodeURIComponent(greeting + (message || ''))}`;
+          const url = `https://wa.me/61480811308?text=${encodeURIComponent(greeting + (message || ''))}`;
           window.open(url, '_blank');
           return { url };
         }

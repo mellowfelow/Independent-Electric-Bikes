@@ -49,7 +49,7 @@ export function ChatHub() {
               <Send className="w-4 h-4" />
               <div className="text-left">
                 <div>WhatsApp Direct Chat</div>
-                <div className="text-[10px] font-normal text-emerald-100">Fastest response (0480 812 034)</div>
+                <div className="text-[10px] font-normal text-emerald-100">Fastest response (0480 811 308)</div>
               </div>
             </a>
 

@@ -207,7 +207,7 @@ These appear on the homepage in FAQPage schema. Targets high-volume general quer
 **A:** Yes, we offer Afterpay and Zip Pay on all products. Split your purchase into 4 interest-free payments. Available at checkout for orders up to $2,000 (Afterpay) and $5,000 (Zip Pay). No additional fees when payments are made on time.
 
 **Q: Can I test ride before buying?**
-**A:** Visit our Brunswick showroom at 380 Sydney Road for test rides. Book ahead via WhatsApp (+61 480 812 034) or our contact form to ensure your preferred models are available. We stock most popular brands and can arrange demo units for specific models.
+**A:** Visit our Brunswick showroom at 380 Sydney Road for test rides. Book ahead via WhatsApp (+61 480 811 308) or our contact form to ensure your preferred models are available. We stock most popular brands and can arrange demo units for specific models.
 
 **Q: What payment methods do you accept?**
 **A:** We accept Visa, Mastercard, American Express, PayPal, Afterpay, Zip Pay, and direct bank transfer. Cryptocurrency payments receive a 5% discount. All transactions are secured with 256-bit SSL encryption.

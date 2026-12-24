@@ -314,7 +314,7 @@ Grouped by category and ordered by impact × ease.
 
 - Entity: **VYRON INDUSTRIES PTY LTD** (ABN 23 618 699 479) — correctly rendered in llms.txt, Organization schema `description`, and footer text.
 - HQ: **380 Sydney Road, Brunswick VIC 3056** — correctly in schema, llms.txt, auth.md.
-- Phone / WhatsApp: **+61 480 812 034** — consistent across site, schema, llms.txt, auth.md, server-card.json.
+- Phone / WhatsApp: **+61 480 811 308** — consistent across site, schema, llms.txt, auth.md, server-card.json.
 - Email: **sales@independentelectricbikes.com.au** — entity-encoded in all JSON-LD and UI.
 - Min order: **$350 AUD**. Free express freight: **$1,500 AUD**. Consistent across llms.txt, acp, ucp, mcp, webmcp.js, hero copy.
 - Payments: **Bank transfer, PayID, BTC, USDT** + 10 % crypto discount — consistent across site + agent files.

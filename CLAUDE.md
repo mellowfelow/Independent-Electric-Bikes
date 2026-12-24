@@ -36,7 +36,7 @@ Set in Vercel Dashboard Settings -> Environment Variables:
 - Entity Name: VYRON INDUSTRIES PTY LTD
 - ABN: 23 618 699 479 (Active since 24 Apr 2017)
 - HQ Location: 380 Sydney Road, Brunswick VIC 3056, Victoria, Australia
-- Phone / WhatsApp: +61 480 812 034
+- Phone / WhatsApp: +61 480 811 308
 - Domain: `independentelectricbikes.com.au`
 
 ## Verified product data
