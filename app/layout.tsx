@@ -48,6 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={SITE.locale}>
       <head>
+        {SITE.gmcVerification && (
+          <meta name="google-site-verification" content={SITE.gmcVerification} />
+        )}
         <script src="/js/webmcp.js" defer />
       </head>
       <body className="bg-slate-950 text-slate-100 antialiased min-h-screen flex flex-col font-sans">
